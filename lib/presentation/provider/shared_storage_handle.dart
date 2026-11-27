@@ -62,9 +62,11 @@ class SharedStorageHandle {
   }
 
   bool fileExists(String relativePath) {
-    final file = File(p.join(path, Uri.decodeFull(relativePath)));
+    final decoded = Uri.decodeFull(relativePath);
     try {
-      return file.existsSync();
+      if (File(p.join(path, decoded)).existsSync()) return true;
+      return Platform.isAndroid &&
+          File(p.join(downloadPath, decoded)).existsSync();
       // ignore: empty_catches
     } catch (e) {}
     return false;
@@ -73,9 +75,18 @@ class SharedStorageHandle {
   /// Index a single downloaded file so it shows up in the gallery
   Future<void> rescanFile(String relativePath) async {
     try {
-      await storage.scanMedia(p.join(path, Uri.decodeFull(relativePath)));
+      await storage.scanMedia(_downloadFilePath(relativePath));
       // ignore: empty_catches
     } catch (e) {}
+  }
+
+  String _downloadFilePath(String relativePath) {
+    final decoded = Uri.decodeFull(relativePath);
+    final appFolderPath = p.join(path, decoded);
+    if (!Platform.isAndroid || File(appFolderPath).existsSync()) {
+      return appFolderPath;
+    }
+    return p.join(downloadPath, decoded);
   }
 
   /// [fileName] if it's free in the download folder, otherwise
@@ -114,7 +125,9 @@ class SharedStorageHandle {
 
   Future<void> open(String dest, {String? on}) async {
     try {
-      final filePath = p.join(on ?? path, Uri.decodeFull(dest));
+      final filePath = on == null
+          ? _downloadFilePath(dest)
+          : p.join(on, Uri.decodeFull(dest));
       await storage.open(filePath);
       // ignore: empty_catches
     } catch (e) {}

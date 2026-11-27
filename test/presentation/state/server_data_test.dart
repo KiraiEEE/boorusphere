@@ -5,6 +5,7 @@ import 'package:boorusphere/data/repository/setting/user_setting_repo.dart';
 import 'package:boorusphere/presentation/provider/server_data_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:hive_ce/hive_ce.dart';
 
 import '../../utils/fake_data.dart';
 import '../../utils/hive.dart';
@@ -70,6 +71,20 @@ void main() async {
       await notifier().remove(server);
 
       expect(state().getById('Yandere', or: Server.empty), Server.empty);
+    });
+
+    test('retire AIBooru from existing installs', () async {
+      final repo = UserServerRepo(
+        defaultServers: mapDefaultServers(),
+        box: Hive.box<Server>(UserServerRepo.key),
+      );
+      await repo.add(
+        const Server(id: 'AIBooru', homepage: 'https://aibooru.online'),
+      );
+      await Hive.box(UserServerRepo.metaKey).delete('retired_aibooru');
+      await notifier().populate();
+
+      expect(state().any((it) => it.id == 'AIBooru'), isFalse);
     });
 
     test('removeAll', () async {

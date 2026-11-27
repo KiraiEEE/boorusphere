@@ -91,6 +91,7 @@ class AndroidDownloadBackend extends DownloadBackend {
       showNotification: true,
       openFileFromNotification: true,
       headers: headers,
+      saveInPublicStorage: true,
     );
   }
 

@@ -124,9 +124,13 @@ class _Header extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          const Text(
-            'Boorusphere!',
-            style: TextStyle(fontSize: 28, fontWeight: FontWeight.w200),
+          const Flexible(
+            child: Text(
+              'Boorusphere!',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 28, fontWeight: FontWeight.w200),
+            ),
           ),
           Row(
             mainAxisSize: MainAxisSize.min,
@@ -134,6 +138,7 @@ class _Header extends StatelessWidget {
               const _NsfwButton(),
               _ThemeSwitcherButton(),
               IconButton(
+                visualDensity: VisualDensity.compact,
                 tooltip: context.t.settings.title,
                 icon: const Icon(Icons.settings_outlined),
                 onPressed: () => context.router.push(const SettingsRoute()),
@@ -157,6 +162,7 @@ class _NsfwButton extends ConsumerWidget {
       tooltip: context.t.nsfw.title,
       isSelected: nsfw,
       color: nsfw ? context.colorScheme.error : null,
+      visualDensity: VisualDensity.compact,
       icon: const Icon(Icons.eighteen_up_rating_outlined),
       selectedIcon: const Icon(Icons.eighteen_up_rating),
       onPressed: () => setNsfwEnabled(context, ref, !nsfw),
@@ -184,6 +190,7 @@ class _ThemeSwitcherButton extends ConsumerWidget {
 
     return IconButton(
       icon: Icon(themeIconOf(theme)),
+      visualDensity: VisualDensity.compact,
       onPressed: () =>
           ref.read(uiSettingStateProvider.notifier).cycleThemeMode(),
     );

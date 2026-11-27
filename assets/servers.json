@@ -109,16 +109,6 @@
     "suggestionParserId": "Moebooru.json"
   },
   {
-    "id": "AIBooru",
-    "homepage": "https://aibooru.online",
-    "searchUrl": "posts.json?tags={tags}&page={page-id}&limit={post-limit}",
-    "tagSuggestionUrl": "tags.json?search[name_matches]=*{tag-part}*&search[order]=count&limit={post-limit}",
-    "postUrl": "posts/{post-id}",
-    "searchParserId": "Danbooru.json",
-    "suggestionParserId": "Danbooru.json",
-    "ai": true
-  },
-  {
     "id": "Konachan.com",
     "homepage": "https://konachan.com",
     "searchUrl": "post.json?tags={tags}&page={page-id}&limit={post-limit}",

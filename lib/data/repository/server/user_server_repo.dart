@@ -95,10 +95,17 @@ class UserServerRepo implements ServerRepo {
     await _meta.put('retired_v3', true);
   }
 
+  Future<void> _removeRetiredAIBooru() async {
+    if (_meta.get('retired_aibooru', defaultValue: false) == true) return;
+    await box.delete('@aibooru');
+    await _meta.put('retired_aibooru', true);
+  }
+
   @override
   Future<void> populate() async {
     if (_defaults.isEmpty) return;
     await _removeRetired();
+    await _removeRetiredAIBooru();
 
     final seen = Set<String>.from(_meta.get('presets', defaultValue: []));
     if (box.isEmpty) {
