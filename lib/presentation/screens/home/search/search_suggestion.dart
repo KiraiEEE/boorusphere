@@ -149,8 +149,14 @@ class _SuggestionHeader extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(searchSessionProvider);
     final server = ref.watch(serverStateProvider).getById(session.serverId);
+    final searchBar = ref.watch(searchBarControllerProvider);
 
     if (!server.canSuggestTags) {
+      // with nothing to suggest, the list below offers a plain keyword
+      // search instead; only explain the limit while the input is empty
+      if (searchBar.value.trim().isNotEmpty) {
+        return const SliverToBoxAdapter();
+      }
       return SliverToBoxAdapter(
         child: Column(
           children: [
@@ -185,14 +191,32 @@ class _Suggestion extends HookConsumerWidget {
 
     useEffect(() {
       Future(() {
+        if (!server.canSuggestTags) return;
         if (searchBar.isOpen && suggestion is! LoadingFetchResult) {
           ref.read(suggestionStateProvider.notifier).get(searchBar.value);
         }
       });
-    }, [searchBar.isOpen]);
+    }, [searchBar.isOpen, server.canSuggestTags]);
 
     if (!server.canSuggestTags) {
-      return const SliverToBoxAdapter();
+      // no tag API here: offer the typed query as a plain keyword search
+      final keyword = searchBar.value.trim();
+      if (keyword.isEmpty) return const SliverToBoxAdapter();
+      return SliverList(
+        delegate: SliverChildBuilderDelegate(
+          (context, index) => Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: _SuggestionEntryTile(
+              data: _SuggestionEntry(isHistory: false, text: keyword),
+              onTap: (str) {
+                searchBar.submit(context, str);
+              },
+              onAdded: searchBar.appendTyped,
+            ),
+          ),
+          childCount: 1,
+        ),
+      );
     }
 
     return switch (suggestion) {

@@ -11,7 +11,6 @@ import 'package:boorusphere/presentation/utils/entity/pixel_size.dart';
 import 'package:boorusphere/presentation/utils/extensions/buildcontext.dart';
 import 'package:boorusphere/presentation/utils/extensions/images.dart';
 import 'package:boorusphere/presentation/utils/extensions/post.dart';
-import 'package:boorusphere/presentation/widgets/permissions.dart';
 import 'package:boorusphere/utils/extensions/string.dart';
 import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
@@ -63,15 +62,12 @@ class DownloaderDialog extends ConsumerWidget {
                 ),
                 leading: Icon(_getFileIcon(post.sampleFile)),
                 onTap: () {
-                  checkNotificationPermission(context).then((value) {
-                    if (value) {
-                      onItemClick?.call('sample');
-                      ref
-                          .read(downloaderProvider)
-                          .download(post, url: post.sampleFile);
-                    }
-                    if (context.mounted) context.navigator.pop();
-                  });
+                  requestDownloadNotificationPermission();
+                  onItemClick?.call('sample');
+                  ref
+                      .read(downloaderProvider)
+                      .download(post, url: post.sampleFile);
+                  context.navigator.pop();
                 },
               ),
             ListTile(
@@ -81,13 +77,10 @@ class DownloaderDialog extends ConsumerWidget {
               ),
               leading: Icon(_getFileIcon(post.originalFile)),
               onTap: () {
-                checkNotificationPermission(context).then((value) {
-                  if (value) {
-                    onItemClick?.call('original');
-                    ref.read(downloaderProvider).download(post);
-                  }
-                  if (context.mounted) context.navigator.pop();
-                });
+                requestDownloadNotificationPermission();
+                onItemClick?.call('original');
+                ref.read(downloaderProvider).download(post);
+                context.navigator.pop();
               },
             ),
           ],
@@ -115,9 +108,7 @@ class DownloaderDialog extends ConsumerWidget {
       return;
     }
 
-    final isGranted = await checkNotificationPermission(context);
-    if (!isGranted) return;
-
+    requestDownloadNotificationPermission();
     await ref
         .read(downloaderProvider)
         .download(
@@ -129,21 +120,9 @@ class DownloaderDialog extends ConsumerWidget {
   }
 }
 
-Future<bool> checkNotificationPermission(BuildContext context) async {
-  // download notifications only need a runtime permission on Android 13+
-  if (!Platform.isAndroid) return true;
-  final isGranted = await Permission.notification.isGranted;
-  if (isGranted) {
-    return true;
-  }
-
-  final status = await Permission.notification.request();
-  if (!status.isGranted && context.mounted) {
-    await showSystemAppSettingsDialog(
-      context: context,
-      title: context.t.downloads.title,
-      reason: context.t.downloads.noPermission,
-    );
-  }
-  return status.isGranted;
+/// Notifications only need a runtime permission on Android 13+. The download
+/// itself works either way, so this is best effort and never blocks it.
+void requestDownloadNotificationPermission() {
+  if (!Platform.isAndroid) return;
+  unawaited(Permission.notification.request());
 }

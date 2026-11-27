@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:boorusphere/presentation/provider/booru/suggestion_state.dart';
+import 'package:boorusphere/presentation/provider/server_data_state.dart';
 import 'package:boorusphere/presentation/routes/app_router.gr.dart';
 import 'package:boorusphere/presentation/screens/home/search_session.dart';
 import 'package:boorusphere/utils/extensions/string.dart';
@@ -45,6 +46,10 @@ class SearchBarController extends ChangeNotifier {
     if (!isOpen) return;
     if (_textTimer?.isActive ?? false) _textTimer?.cancel();
     _textTimer = Timer(const Duration(milliseconds: 300), () {
+      final server = ref
+          .read(serverStateProvider)
+          .getById(session.serverId);
+      if (!server.canSuggestTags) return;
       ref.read(suggestionStateProvider.notifier).get(value);
     });
   }

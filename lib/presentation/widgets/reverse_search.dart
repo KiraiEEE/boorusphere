@@ -1,7 +1,10 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:boorusphere/data/repository/booru/entity/post.dart';
 import 'package:boorusphere/presentation/i18n/strings.g.dart';
+import 'package:boorusphere/presentation/routes/app_router.gr.dart';
 import 'package:boorusphere/presentation/utils/extensions/buildcontext.dart';
 import 'package:boorusphere/presentation/utils/extensions/post.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 
@@ -51,9 +54,14 @@ class ReverseSearchSheet extends StatelessWidget {
     return post.originalFile;
   }
 
-  void _open(BuildContext context, String url) {
+  void _open(BuildContext context, String title, String url) {
     context.navigator.pop();
-    launchUrlString(url, mode: LaunchMode.externalApplication);
+    final platform = defaultTargetPlatform;
+    if (platform == TargetPlatform.android || platform == TargetPlatform.iOS) {
+      context.router.push(ReverseSearchRoute(title: title, url: url));
+    } else {
+      launchUrlString(url, mode: LaunchMode.externalApplication);
+    }
   }
 
   @override
@@ -85,7 +93,7 @@ class ReverseSearchSheet extends StatelessWidget {
                   ReverseSearchEngine.traceMoe => Text(t.animeScene),
                   _ => null,
                 },
-                onTap: () => _open(context, engine.urlFor(_image)),
+                onTap: () => _open(context, engine.label, engine.urlFor(_image)),
               ),
             // X has no image search, the artist's name is the next best thing
             for (final artist in artists.take(2))
@@ -94,6 +102,7 @@ class ReverseSearchSheet extends StatelessWidget {
                 title: Text(t.artistOnX(artist: artist.replaceAll('_', ' '))),
                 onTap: () => _open(
                   context,
+                  t.artistOnX(artist: artist.replaceAll('_', ' ')),
                   'https://x.com/search?f=media&q='
                   '${Uri.encodeComponent(artist.replaceAll('_', ' '))}',
                 ),

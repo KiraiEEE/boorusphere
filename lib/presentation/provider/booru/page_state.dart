@@ -117,33 +117,6 @@ class PageState extends _$PageState {
   static bool isAiGenerated(Post post) =>
       post.allTags.any((it) => _aiTags.contains(it.toLowerCase()));
 
-  /// Always filtered out, there's no switch for it
-  static const _gayTags = {
-    'yaoi',
-    'gay',
-    'gay_male',
-    'gay_sex',
-    'gay_couple',
-    'bara',
-    'male/male',
-    'male_on_male',
-    'malexmale',
-    'male_x_male',
-    'boys_love',
-    'shounen_ai',
-    'shonen_ai',
-    'shounen-ai',
-    'boy_love',
-    'gay_kiss',
-    'gay_porn',
-    'gay_anal',
-    'bara_(genre)',
-    'yaoi_(genre)',
-  };
-
-  static bool isGay(Post post) =>
-      post.allTags.any((it) => _gayTags.contains(it.toLowerCase()));
-
   ({List<Post> visible, int hidden}) _filtered() {
     final content = ref.read(contentSettingStateProvider);
     final servers = {for (final it in ref.read(serverStateProvider)) it.id: it};
@@ -160,7 +133,6 @@ class PageState extends _$PageState {
           ((servers[it.serverId]?.ai ?? false) || isAiGenerated(it))) {
         return false;
       }
-      if (isGay(it)) return false;
       return !blacklistOf(it).matches(it);
     });
     final list = List<Post>.unmodifiable(visible);

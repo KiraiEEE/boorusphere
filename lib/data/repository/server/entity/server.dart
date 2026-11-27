@@ -84,7 +84,9 @@ abstract class Server with _$Server {
     // Danbooru (and forks) and Gelbooru 0.2.5 replaced "safe" with
     // "general" + "sensitive". The resolved parser is the reliable hint here
     // since e621 shares Danbooru's url scheme but not its ratings.
-    const modernParsers = {'Danbooru.json', 'Gelbooru.json', 'Gelbooru.xml'};
+    // Gelbooru.xml stays legacy: TBIB answers with rating="s"/"q" and
+    // rating:general there returns questionable posts instead.
+    const modernParsers = {'Danbooru.json', 'Gelbooru.json'};
     return modernParsers.contains(searchParserId)
         ? RatingDialect.modern
         : RatingDialect.legacy;

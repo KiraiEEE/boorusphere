@@ -1,3 +1,12 @@
+## 2.0.4
+
+* Removed Konachan.com (unfiltered mirror) and AIBooru; they're also taken off existing installs once
+* Reverse image search opens inside the app instead of the browser
+* Downloads are never blocked by the notification permission prompt anymore
+* Gay tags are ordinary editable rules in Tags Blocker instead of being hidden forever
+* Tag suggestions no longer error on servers that have no suggestion API; typing a word offers a plain keyword search
+* Fixed Zerochan tag search returning nothing after the site redirected the request
+
 ## 2.0.3
 
 * GIF servers: Danbooru GIFs and Safebooru GIFs, only animated GIFs and searchable by tag

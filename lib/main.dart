@@ -66,6 +66,7 @@ void main() async {
     UserDownloadsRepo.prepare(),
     CurrentAppStateRepo.prepare(),
   ]);
+  await BooruTagsBlockerRepo.seedDefaults(CurrentAppStateRepo.hiveBox());
 
   LocaleHelper.setupPluralResolver();
   if (Platform.isAndroid) DeviceWorkarounds.apply();

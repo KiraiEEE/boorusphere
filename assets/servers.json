@@ -107,15 +107,5 @@
     "postUrl": "post/show/{post-id}",
     "searchParserId": "Moebooru.json",
     "suggestionParserId": "Moebooru.json"
-  },
-  {
-    "id": "Konachan.com",
-    "homepage": "https://konachan.com",
-    "searchUrl": "post.json?tags={tags}&page={page-id}&limit={post-limit}",
-    "tagSuggestionUrl": "tag.json?name=*{tag-part}*&order=count&limit={post-limit}",
-    "postUrl": "post/show/{post-id}",
-    "searchParserId": "Moebooru.json",
-    "suggestionParserId": "Moebooru.json",
-    "nsfw": true
   }
 ]

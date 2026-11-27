@@ -61,7 +61,6 @@
 | nekos.best | nekos.best | Anime reaction GIFs: search a reaction (`hug`, `pat`, `dance`…) or an anime title |
 | Danbooru GIFs, Safebooru GIFs | Danbooru, Gelbooru 0.2 | Only animated GIFs, searchable by tag |
 | Nekosia | Nekosia | Tagged anime art in random batches |
-| Konachan.com | Moebooru | Unfiltered Konachan, hidden while NSFW is off |
 
 Any other compatible site can be added from the pencil next to **All servers** in the sidebar, then **Add new server**; the app detects its API automatically.
 

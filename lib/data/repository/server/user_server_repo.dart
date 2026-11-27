@@ -81,7 +81,6 @@ class UserServerRepo implements ServerRepo {
     '@e926',
     '@furbooru',
     '@derpibooru',
-    '@tbib',
     // porn-first sites, dropped in 2.0.3
     '@rule34',
     '@xbooru',
@@ -89,10 +88,19 @@ class UserServerRepo implements ServerRepo {
     '@redgifs',
   };
 
+  /// Presets dropped from the bundled list after 2.0.4: the unfiltered
+  /// Konachan mirror and TBIB.
+  static const _retiredV4 = {'@tbib', '@konachan-com'};
+
   Future<void> _removeRetired() async {
-    if (_meta.get('retired_v3', defaultValue: false) == true) return;
-    await box.deleteAll(_retired.where(box.containsKey));
-    await _meta.put('retired_v3', true);
+    if (_meta.get('retired_v3', defaultValue: false) != true) {
+      await box.deleteAll(_retired.where(box.containsKey));
+      await _meta.put('retired_v3', true);
+    }
+    if (_meta.get('retired_v4', defaultValue: false) != true) {
+      await box.deleteAll(_retiredV4.where(box.containsKey));
+      await _meta.put('retired_v4', true);
+    }
   }
 
   Future<void> _removeRetiredAIBooru() async {

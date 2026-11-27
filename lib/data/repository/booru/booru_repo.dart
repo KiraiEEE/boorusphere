@@ -30,14 +30,35 @@ class BooruRepo implements ImageboardRepo {
 
   Future<Response> _request(String url, BooruParser parser) async {
     try {
-      final res = await client.get(
-        url,
-        options: _opt.copyWith(
-          headers: await parser.headersFor(client),
-          validateStatus: parser.acceptsStatus,
-          responseType: parser.responseType,
-        ),
-      );
+      final headers = await parser.headersFor(client);
+      var current = url;
+      late Response res;
+      // Follow redirects by hand: some sites (zerochan) drop the query
+      // string on alias redirects, which the parser needs to stay in API
+      // mode, so carry it over when the target comes without one.
+      for (var hop = 0;; hop++) {
+        res = await client.get(
+          current,
+          options: _opt.copyWith(
+            headers: headers,
+            validateStatus: (it) =>
+                (it != null && it >= 300 && it < 400) ||
+                parser.acceptsStatus(it),
+            responseType: parser.responseType,
+            followRedirects: false,
+          ),
+        );
+        final code = res.statusCode ?? 0;
+        final location = (code >= 300 && code < 400)
+            ? res.headers.value('location')
+            : null;
+        if (location == null || location.isEmpty || hop >= 4) break;
+        final from = Uri.parse(current);
+        final next = from.resolve(location);
+        current = (next.hasQuery || !from.hasQuery)
+            ? next.toString()
+            : next.replace(query: from.query).toString();
+      }
       if (_isAuthError(res.data)) throw BooruError.authRequired;
       return res;
     } on DioException catch (e) {

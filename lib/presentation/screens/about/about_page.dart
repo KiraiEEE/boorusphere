@@ -203,11 +203,8 @@ class _Downloader extends ConsumerWidget {
         if (!hasUpdateApk && showDownloadButton)
           ElevatedButton(
             onPressed: () {
-              checkNotificationPermission(context).then((hasPerm) {
-                if (hasPerm) {
-                  ref.read(appUpdaterProvider).start(version);
-                }
-              });
+              requestDownloadNotificationPermission();
+              ref.read(appUpdaterProvider).start(version);
             },
             style: ElevatedButton.styleFrom(elevation: 0),
             child: Text(context.t.updater.download(version: version)),
