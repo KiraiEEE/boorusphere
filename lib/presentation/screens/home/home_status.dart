@@ -6,14 +6,12 @@ import 'package:boorusphere/presentation/provider/booru/entity/fetch_result.dart
 import 'package:boorusphere/presentation/provider/booru/entity/page_data.dart';
 import 'package:boorusphere/presentation/provider/booru/page_state.dart';
 import 'package:boorusphere/presentation/provider/server_data_state.dart';
-import 'package:boorusphere/presentation/provider/settings/content_setting_state.dart';
 import 'package:boorusphere/presentation/routes/app_router.gr.dart';
 import 'package:boorusphere/presentation/screens/home/search_session.dart';
 import 'package:boorusphere/presentation/utils/extensions/buildcontext.dart';
 import 'package:boorusphere/presentation/utils/extensions/strings.dart';
 import 'package:boorusphere/presentation/widgets/error_info.dart';
 import 'package:boorusphere/presentation/widgets/notice_card.dart';
-import 'package:boorusphere/presentation/widgets/nsfw_toggle.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -126,18 +124,18 @@ class _ErrorStatus extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(searchSessionProvider);
     final server = ref.watch(serverStateProvider).getById(session.serverId);
-    final nsfw = ref.watch(contentSettingStateProvider.select((it) => it.nsfw));
     final retry = ref.read(pageStateProvider.notifier).load;
 
     if (error == BooruError.nsfwDisabled) {
+      // adult-only servers stay locked until NSFW is enabled in settings
       return _Notice(
         icon: Icons.eighteen_up_rating_outlined,
         title: context.t.nsfw.serverHidden(serverName: server.name),
         desc: context.t.nsfw.serverHiddenDesc,
         actions: [
           FilledButton(
-            onPressed: () => setNsfwEnabled(context, ref, true),
-            child: Text(context.t.nsfw.enable),
+            onPressed: () => context.router.push(const SettingsRoute()),
+            child: Text(context.t.settings.title),
           ),
         ],
       );
@@ -159,8 +157,6 @@ class _ErrorStatus extends ConsumerWidget {
       );
     }
 
-    final canWidenRating = error == BooruError.empty && data.posts.isEmpty;
-
     return Center(
       child: NoticeCard(
         icon: const Icon(Icons.search_off_rounded),
@@ -172,22 +168,7 @@ class _ErrorStatus extends ConsumerWidget {
               stackTrace: stackTrace,
             ),
             const SizedBox(height: 8),
-            Wrap(
-              alignment: WrapAlignment.center,
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                if (canWidenRating && !nsfw)
-                  OutlinedButton(
-                    onPressed: () => setNsfwEnabled(context, ref, true),
-                    child: Text(context.t.nsfw.enable),
-                  ),
-                FilledButton.tonal(
-                  onPressed: retry,
-                  child: Text(context.t.retry),
-                ),
-              ],
-            ),
+            FilledButton.tonal(onPressed: retry, child: Text(context.t.retry)),
           ],
         ),
       ),

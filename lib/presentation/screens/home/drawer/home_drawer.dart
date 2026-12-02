@@ -12,7 +12,6 @@ import 'package:boorusphere/presentation/screens/home/drawer/home_drawer_control
 import 'package:boorusphere/presentation/screens/home/search_session.dart';
 import 'package:boorusphere/presentation/utils/extensions/buildcontext.dart';
 import 'package:boorusphere/presentation/widgets/favicon.dart';
-import 'package:boorusphere/presentation/widgets/nsfw_toggle.dart';
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
@@ -135,7 +134,6 @@ class _Header extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const _NsfwButton(),
               _ThemeSwitcherButton(),
               IconButton(
                 visualDensity: VisualDensity.compact,
@@ -147,25 +145,6 @@ class _Header extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-/// Quick NSFW switch, red while it's on
-class _NsfwButton extends ConsumerWidget {
-  const _NsfwButton();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final nsfw = ref.watch(contentSettingStateProvider.select((it) => it.nsfw));
-    return IconButton(
-      tooltip: context.t.nsfw.title,
-      isSelected: nsfw,
-      color: nsfw ? context.colorScheme.error : null,
-      visualDensity: VisualDensity.compact,
-      icon: const Icon(Icons.eighteen_up_rating_outlined),
-      selectedIcon: const Icon(Icons.eighteen_up_rating),
-      onPressed: () => setNsfwEnabled(context, ref, !nsfw),
     );
   }
 }
@@ -310,14 +289,6 @@ class _ServerSelection extends ConsumerWidget {
                       icon: const Icon(Icons.edit_outlined, size: 20),
                       onPressed: () =>
                           context.router.push(ServerRoute(session: session)),
-                    )
-                  : it.nsfw
-                  ? Text(
-                      context.t.nsfw.badge,
-                      style: context.theme.textTheme.labelSmall?.copyWith(
-                        color: context.colorScheme.error,
-                        fontWeight: FontWeight.w700,
-                      ),
                     )
                   : null,
               leading: it.isAll

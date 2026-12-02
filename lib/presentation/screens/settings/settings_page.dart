@@ -31,13 +31,6 @@ class SettingsPage extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.only(bottom: 24),
           children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
-              child: NsfwSwitchCard(),
-            ),
-            // NSFW options sit right under the switch, and only while it's on
-            const _BlurContent(),
-            const _BlurTimelineOnly(),
             _Section(
               title: Text(context.t.settings.content),
               children: const [_HideAi()],
@@ -65,6 +58,14 @@ class SettingsPage extends StatelessWidget {
               title: Text(context.t.settings.data),
               children: const [_BackupRestore(), _ClearCache()],
             ),
+            // NSFW lives at the very bottom: the app stays safe until the
+            // user scrolls down and explicitly opts in.
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 24, 16, 4),
+              child: NsfwSwitchCard(),
+            ),
+            const _BlurContent(),
+            const _BlurTimelineOnly(),
           ],
         ),
       ),

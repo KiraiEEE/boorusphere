@@ -1,7 +1,6 @@
 import 'package:boorusphere/data/repository/booru/entity/search_sort.dart';
 import 'package:boorusphere/presentation/i18n/strings.g.dart';
 import 'package:boorusphere/presentation/provider/server_data_state.dart';
-import 'package:boorusphere/presentation/provider/settings/content_setting_state.dart';
 import 'package:boorusphere/presentation/provider/settings/server_setting_state.dart';
 import 'package:boorusphere/presentation/provider/settings/ui_setting_state.dart';
 import 'package:boorusphere/presentation/screens/home/drawer/home_drawer_controller.dart';
@@ -10,7 +9,6 @@ import 'package:boorusphere/presentation/screens/home/search_session.dart';
 import 'package:boorusphere/presentation/utils/extensions/buildcontext.dart';
 import 'package:boorusphere/presentation/widgets/blur_backdrop.dart';
 import 'package:boorusphere/presentation/widgets/favicon.dart';
-import 'package:boorusphere/presentation/widgets/nsfw_toggle.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -95,15 +93,7 @@ class HomeSearchBar extends HookConsumerWidget {
                     children: [
                       Stack(
                         alignment: Alignment.center,
-                        children: [
-                          _LeadingButton(collapsed: collapsed),
-                          if (!searchBar.isOpen)
-                            Positioned(
-                              right: 9,
-                              top: 5,
-                              child: _NsfwIndicator(),
-                            ),
-                        ],
+                        children: [_LeadingButton(collapsed: collapsed)],
                       ),
                       const Expanded(child: _SearchField()),
                       if (!searchBar.isOpen)
@@ -182,11 +172,11 @@ class _OptionBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final nsfw = ref.watch(contentSettingStateProvider.select((it) => it.nsfw));
     final sort = ref.watch(serverSettingStateProvider.select((it) => it.sort));
     final session = ref.watch(searchSessionProvider);
     final server = ref.watch(serverStateProvider).getById(session.serverId);
-    final sorts = SearchSort.values.where(server.supportsSort);
+    final sorts = SearchSort.values.where(server.supportsSort).toList();
+    if (sorts.length <= 1) return const SizedBox.shrink();
 
     String sortLabel(SearchSort it) => switch (it) {
       SearchSort.latest => context.t.sort.latest,
@@ -217,42 +207,18 @@ class _OptionBar extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
         child: Row(
           children: [
-            FilterChip(
-              avatar: Icon(
-                nsfw
-                    ? Icons.local_fire_department_rounded
-                    : Icons.local_fire_department_outlined,
-                size: 16,
-                color: nsfw ? context.colorScheme.error : null,
-              ),
-              label: Text(
-                '${context.t.nsfw.short}: ${nsfw ? context.t.nsfw.shortOn : context.t.nsfw.shortOff}',
-              ),
-              selected: nsfw,
-              showCheckmark: false,
-              onSelected: (it) => setNsfwEnabled(context, ref, it),
-            ),
-            if (sorts.length > 1) ...[
-              Container(
-                width: 1,
-                height: 20,
-                margin: const EdgeInsets.symmetric(horizontal: 10),
-                color: context.colorScheme.outlineVariant,
-              ),
-              for (final it in sorts)
-                Padding(
-                  padding: const EdgeInsets.only(right: 6),
-                  child: ChoiceChip(
-                    avatar: Icon(sortIcon(it), size: 16),
-                    label: Text(sortLabel(it)),
-                    selected: sort == it,
-                    showCheckmark: false,
-                    onSelected: (_) => ref
-                        .read(serverSettingStateProvider.notifier)
-                        .setSort(it),
-                  ),
+            for (final it in sorts)
+              Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: ChoiceChip(
+                  avatar: Icon(sortIcon(it), size: 16),
+                  label: Text(sortLabel(it)),
+                  selected: sort == it,
+                  showCheckmark: false,
+                  onSelected: (_) =>
+                      ref.read(serverSettingStateProvider.notifier).setSort(it),
                 ),
-            ],
+              ),
           ],
         ),
       ),
@@ -324,23 +290,6 @@ class _LeadingButton extends ConsumerWidget {
                 url: server.homepage,
                 iconSize: 18,
               ),
-      ),
-    );
-  }
-}
-
-/// A small red dot on the server icon while NSFW is on, nothing in safe mode.
-class _NsfwIndicator extends ConsumerWidget {
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final nsfw = ref.watch(contentSettingStateProvider.select((it) => it.nsfw));
-    if (!nsfw) return const SizedBox.shrink();
-    return Container(
-      width: 8,
-      height: 8,
-      decoration: BoxDecoration(
-        color: context.colorScheme.error,
-        shape: BoxShape.circle,
       ),
     );
   }

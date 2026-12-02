@@ -68,7 +68,6 @@ class _ServerEditor extends HookConsumerWidget {
     );
     final login = useTextEditingController(text: _server.login);
     final apiKey = useTextEditingController(text: _server.apiKey);
-    final nsfw = useState(_server.nsfw);
     final showKey = useState(false);
 
     validateAddress(String? value) {
@@ -205,13 +204,6 @@ class _ServerEditor extends HookConsumerWidget {
                       ),
                     ),
                   ),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    value: nsfw.value,
-                    onChanged: (it) => nsfw.value = it,
-                    title: Text(context.t.servers.nsfwFlag),
-                    subtitle: Text(context.t.servers.nsfwFlagDesc),
-                  ),
                 ],
               ),
             ),
@@ -227,7 +219,6 @@ class _ServerEditor extends HookConsumerWidget {
               apiAddr: useApiAddr.value ? apiAddr.text : '',
               login: login.text.trim(),
               apiKey: apiKey.text.trim(),
-              nsfw: nsfw.value,
             );
 
             if (isEditing) {

@@ -1,3 +1,9 @@
+## 2.0.5
+
+* NSFW lives only in Settings now: the switch sits at the very bottom of the menu and asks for an 18+ confirmation before turning on
+* Removed the NSFW toggle from the sidebar, the search bar and the server editor; adult-only servers stay hidden while it's off
+* Empty search results no longer offer to widen the rating
+
 ## 2.0.4
 
 * Removed Konachan.com (unfiltered mirror) and AIBooru; they're also taken off existing installs once
